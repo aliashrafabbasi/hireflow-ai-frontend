@@ -1,0 +1,297 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Windows 11 Fluent — light (default) */
+:root,
+html.light {
+  --bg: #f3f3f3;
+  --bg-elevated: #ffffff;
+  --panel: rgba(255, 255, 255, 0.86);
+  --panel-solid: #ffffff;
+  --aside: rgba(255, 255, 255, 0.92);
+  --input: #ffffff;
+  --line: rgba(0, 0, 0, 0.08);
+  --line-strong: rgba(0, 120, 212, 0.35);
+  --text: #1a1a1a;
+  --muted: #5c5c5c;
+  --accent: #0078d4;
+  --accent-2: #005a9e;
+  --accent-deep: #106ebe;
+  --on-accent: #ffffff;
+  --good: #0f7b0f;
+  --mid: #9a6700;
+  --low: #c42b1c;
+  --glow: 0 0 24px rgba(0, 120, 212, 0.18);
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+  --grid-line: rgba(0, 0, 0, 0.04);
+  --overlay: rgba(0, 0, 0, 0.35);
+  --card-hover: rgba(0, 120, 212, 0.06);
+  --line-solid: #e5e5e5;
+  --bg-spot-1: rgba(0, 120, 212, 0.12);
+  --bg-spot-2: rgba(0, 153, 255, 0.08);
+  --selection-bg: rgba(0, 120, 212, 0.25);
+  --selection-fg: #001a2e;
+}
+
+/* Windows 11 Fluent — dark */
+html.dark {
+  --bg: #1c1c1c;
+  --bg-elevated: #252526;
+  --panel: rgba(43, 43, 43, 0.88);
+  --panel-solid: #2b2b2b;
+  --aside: rgba(37, 37, 38, 0.92);
+  --input: #1f1f1f;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(96, 205, 255, 0.45);
+  --text: #ffffff;
+  --muted: #c5c5c5;
+  --accent: #60cdff;
+  --accent-2: #0078d4;
+  --accent-deep: #4fb8e8;
+  --on-accent: #001a2e;
+  --good: #6ccb5f;
+  --mid: #fce100;
+  --low: #ff99a4;
+  --glow: 0 0 28px rgba(96, 205, 255, 0.22);
+  --shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+  --grid-line: rgba(255, 255, 255, 0.04);
+  --overlay: rgba(0, 0, 0, 0.65);
+  --card-hover: rgba(96, 205, 255, 0.06);
+  --line-solid: #3a3a3a;
+  --bg-spot-1: rgba(0, 120, 212, 0.22);
+  --bg-spot-2: rgba(96, 205, 255, 0.12);
+  --selection-bg: rgba(96, 205, 255, 0.35);
+  --selection-fg: #001a2e;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-panel: var(--panel-solid);
+  --color-line: var(--line-solid);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-deep: var(--accent-deep);
+  --color-on-accent: var(--on-accent);
+  --color-good: var(--good);
+  --color-mid: var(--mid);
+  --color-low: var(--low);
+  --font-sans: var(--font-space);
+  --font-display: var(--font-syne);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background:
+    radial-gradient(900px 520px at 8% -8%, var(--bg-spot-1), transparent 55%),
+    radial-gradient(780px 460px at 96% 4%, var(--bg-spot-2), transparent 50%),
+    radial-gradient(640px 380px at 50% 110%, var(--bg-spot-1), transparent 55%),
+    var(--bg);
+  font-family: var(--font-space), "Segoe UI", system-ui, sans-serif;
+}
+
+/* Smooth theme morph (fallback browsers without View Transitions). */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition:
+    background-color 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    fill 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    outline-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition-delay: 0s !important;
+}
+
+/* Chrome / Edge: elegant whole-page theme crossfade. */
+@supports (view-transition-name: root) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.55s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-old(root) {
+    animation-name: theme-fade-out;
+  }
+
+  ::view-transition-new(root) {
+    animation-name: theme-fade-in;
+  }
+}
+
+@keyframes theme-fade-out {
+  from {
+    opacity: 1;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+@keyframes theme-fade-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 25%, transparent 72%);
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-fg);
+}
+
+@keyframes float-glow {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(-10px);
+    opacity: 1;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 12px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes soft-scale {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.45s ease-out both;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.35s ease-out both;
+}
+
+.animate-soft-scale {
+  animation: soft-scale 0.35s ease-out both;
+}
+
+.stagger-1 {
+  animation-delay: 40ms;
+}
+.stagger-2 {
+  animation-delay: 80ms;
+}
+.stagger-3 {
+  animation-delay: 120ms;
+}
+.stagger-4 {
+  animation-delay: 160ms;
+}
+.stagger-5 {
+  animation-delay: 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-fade-in,
+  .animate-soft-scale {
+    animation: none;
+  }
+
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition: none !important;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
