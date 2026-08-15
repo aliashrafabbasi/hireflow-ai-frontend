@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import type { HTMLAttributes, ReactNode } from "react";
+import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
 
 export function PageHeader({
   title,
@@ -131,15 +131,13 @@ export function EmptyState({ message }: { message: string }) {
 }
 
 /** List area that scrolls inside the panel — not the whole page */
-export function ScrollList({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+export const ScrollList = forwardRef<
+  HTMLDivElement,
+  { children: ReactNode; className?: string }
+>(function ScrollList({ children, className }, ref) {
   return (
     <div
+      ref={ref}
       className={cn(
         "min-h-0 overflow-y-auto overscroll-contain pr-1",
         "[scrollbar-width:thin] [scrollbar-color:rgba(96,205,255,0.35)_transparent]",
@@ -149,7 +147,7 @@ export function ScrollList({
       {children}
     </div>
   );
-}
+});
 
 export function ErrorText({ message }: { message?: string | null }) {
   if (!message) return null;

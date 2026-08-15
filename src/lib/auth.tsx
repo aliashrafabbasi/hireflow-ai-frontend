@@ -19,6 +19,7 @@ interface AuthContextValue {
   token: string | null;
   loading: boolean;
   isAdmin: boolean;
+  isCareerUser: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
 }
@@ -57,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.setItem(USER_KEY, JSON.stringify(res.user));
       setToken(res.access_token);
       setUser(res.user);
-      router.replace("/dashboard");
+      router.replace(res.user.role === "user" ? "/career" : "/dashboard");
     },
     [router],
   );
@@ -76,6 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       token,
       loading,
       isAdmin: user?.role === "admin",
+      isCareerUser: user?.role === "user",
       login,
       logout,
     }),

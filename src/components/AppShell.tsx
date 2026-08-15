@@ -18,11 +18,17 @@ const staffNav = [
 
 const adminNav = [
   { href: "/admin/users", label: "HR team" },
+  { href: "/admin/career-users", label: "Career users" },
   { href: "/admin/settings", label: "Settings" },
 ];
 
+const careerNav = [
+  { href: "/career", label: "Career center" },
+  { href: "/career/coach", label: "Career coach" },
+];
+
 export function AppShell({ children }: { children: ReactNode }) {
-  const { user, loading, logout, isAdmin } = useAuth();
+  const { user, loading, logout, isAdmin, isCareerUser } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -30,7 +36,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (!loading && !user) {
       router.replace("/login");
     }
-  }, [loading, user, router]);
+    if (!loading && user && isCareerUser && !pathname.startsWith("/career")) {
+      router.replace("/career");
+    }
+    if (!loading && user && !isCareerUser && pathname.startsWith("/career")) {
+      router.replace("/dashboard");
+    }
+  }, [loading, user, router, isCareerUser, pathname]);
 
   if (loading || !user) {
     return (
@@ -62,7 +74,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <nav className="mt-10 space-y-1">
-            {staffNav.map((item) => (
+            {(isCareerUser ? careerNav : staffNav).map((item) => (
               <NavLink
                 key={item.href}
                 href={item.href}
@@ -72,7 +84,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             ))}
           </nav>
 
-          {isAdmin && (
+          {isAdmin && !isCareerUser && (
             <div className="mt-8">
               <p className="mb-2 px-3 text-[10px] uppercase tracking-[0.22em] text-accent/70">
                 Admin
@@ -133,7 +145,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
 
         <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-line px-2 py-2 md:hidden">
-          {[...staffNav, ...(isAdmin ? adminNav : [])].map((item) => (
+          {[...(isCareerUser ? careerNav : staffNav), ...(isAdmin ? adminNav : [])].map((item) => (
             <Link
               key={item.href}
               href={item.href}

@@ -1,4 +1,4 @@
-export type UserRole = "admin" | "hr";
+export type UserRole = "admin" | "hr" | "user";
 
 export interface User {
   id: string;
@@ -148,4 +148,26 @@ export interface PersonChecksResponse {
 
 export interface Settings {
   match_score_threshold: number;
+}
+
+export interface CareerJobMatchesResponse {
+  resume_id: string;
+  score_threshold: number;
+  qualified_jobs: JobMatchSummary[];
+}
+
+export interface CareerSuggestion {
+  title: string;
+  rationale: string;
+  matching_skills: string[];
+  skills_to_develop: string[];
+}
+
+export interface CareerAdviceResponse {
+  resume_id: string;
+  career_suggestions: CareerSuggestion[];
+}
+
+export interface CareerChatResponse {
+  response: string;
 }

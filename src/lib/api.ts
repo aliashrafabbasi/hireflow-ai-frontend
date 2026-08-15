@@ -1,5 +1,8 @@
 import type {
   BestMatchResponse,
+  CareerAdviceResponse,
+  CareerChatResponse,
+  CareerJobMatchesResponse,
   CheckedResumesResponse,
   ChecksResponse,
   Job,
@@ -70,6 +73,17 @@ async function request<T>(
 }
 
 export const api = {
+  registerCareerUser(data: {
+    full_name: string;
+    email: string;
+    password: string;
+  }) {
+    return request<User>("/user-career/register-user", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
   login(email: string, password: string) {
     return request<LoginResponse>("/auth/login", {
       method: "POST",
@@ -112,6 +126,37 @@ export const api = {
     return request<Resume>("/resumes/upload", {
       method: "POST",
       body: form,
+    });
+  },
+
+  uploadCareerCv(file: File) {
+    const form = new FormData();
+    form.append("file", file);
+    return request<Resume>("/user-career/upload-cv", {
+      method: "POST",
+      body: form,
+    });
+  },
+
+  getCareerResumes() {
+    return request<Resume[]>("/user-career/resumes");
+  },
+
+  evaluateCareerResume(resumeId: string, option: "existing_jobs" | "ai_career") {
+    return request<CareerJobMatchesResponse | CareerAdviceResponse>(
+      `/user-career/resumes/${resumeId}/evaluate?option=${option}`,
+      { method: "POST" },
+    );
+  },
+
+  careerChat(data: {
+    message: string;
+    resume_id?: string;
+    history: { role: "user" | "assistant"; content: string }[];
+  }) {
+    return request<CareerChatResponse>("/user-career/chat", {
+      method: "POST",
+      body: JSON.stringify(data),
     });
   },
 
@@ -178,6 +223,31 @@ export const api = {
 
   deleteHrUser(id: string) {
     return request<{ message: string }>(`/admin/users/${id}`, {
+      method: "DELETE",
+    });
+  },
+
+  listCareerUsers() {
+    return request<User[]>("/admin/career-users");
+  },
+
+  getCareerUser(id: string) {
+    return request<User>(`/admin/career-users/${id}`);
+  },
+
+  createCareerUser(data: {
+    full_name: string;
+    email: string;
+    password: string;
+  }) {
+    return request<User>("/admin/career-users", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
+  deleteCareerUser(id: string) {
+    return request<{ message: string }>(`/admin/career-users/${id}`, {
       method: "DELETE",
     });
   },

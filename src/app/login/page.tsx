@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 import { Button, ErrorText, Field, inputClass } from "@/components/ui";
 import { ApiError } from "@/lib/api";
@@ -17,7 +18,7 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!loading && user) router.replace("/dashboard");
+    if (!loading && user) router.replace(user.role === "user" ? "/career" : "/dashboard");
   }, [loading, user, router]);
 
   async function onSubmit(e: FormEvent) {
@@ -93,7 +94,7 @@ export default function LoginPage() {
               Sign in
             </h1>
             <p className="mt-1 text-sm text-muted">
-              Admin or HR credentials required.
+              Sign in to manage hiring or explore your career path.
             </p>
           </div>
 
@@ -127,8 +128,15 @@ export default function LoginPage() {
             className="w-full"
             style={{ animation: busy ? undefined : "pulse-ring 2.4s infinite" }}
           >
-            {busy ? "Authenticating…" : "Enter console"}
+            {busy ? "Authenticating…" : "Sign in"}
           </Button>
+
+          <p className="text-center text-sm text-muted">
+            New here?{" "}
+            <Link href="/register" className="font-semibold text-accent hover:underline">
+              Create a career account
+            </Link>
+          </p>
         </form>
       </div>
     </div>
