@@ -91,8 +91,13 @@ export const api = {
     });
   },
 
-  getJobs() {
-    return request<Job[]>("/jobs");
+  getJobs(scope: "all" | "my" = "all") {
+    const suffix = scope === "my" ? "?scope=my" : "";
+    return request<Job[]>(`/jobs${suffix}`);
+  },
+
+  getMyJobs() {
+    return request<Job[]>("/jobs/my");
   },
 
   getJob(id: string) {
@@ -116,8 +121,13 @@ export const api = {
     });
   },
 
-  getResumes() {
-    return request<Resume[]>("/resumes");
+  getResumes(scope: "all" | "my" = "all") {
+    const suffix = scope === "my" ? "?scope=my" : "";
+    return request<Resume[]>(`/resumes${suffix}`);
+  },
+
+  getMyResumes() {
+    return request<Resume[]>("/resumes/my");
   },
 
   uploadResume(file: File) {
@@ -191,6 +201,20 @@ export const api = {
   matchResume(resumeId: string, force = false) {
     return request<BestMatchResponse>(
       `/match/${resumeId}?force=${force}`,
+      { method: "POST" },
+    );
+  },
+
+  matchResumeMyPostedJobs(resumeId: string, force = false) {
+    return request<BestMatchResponse>(
+      `/match/${resumeId}/my-jobs?force=${force}`,
+      { method: "POST" },
+    );
+  },
+
+  matchResumeWithJob(resumeId: string, jobId: string, force = false) {
+    return request<MatchResult>(
+      `/match/${resumeId}/${jobId}?force=${force}`,
       { method: "POST" },
     );
   },

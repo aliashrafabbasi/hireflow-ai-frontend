@@ -24,6 +24,7 @@ const PAGE_SIZE = 10;
 export default function JobsPage() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [page, setPage] = useState(1);
+  const [scope, setScope] = useState<"all" | "my">("all");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
@@ -37,9 +38,9 @@ export default function JobsPage() {
     title: string;
   } | null>(null);
 
-  async function load() {
+  async function load(nextScope: "all" | "my" = scope) {
     try {
-      const list = await api.getJobs();
+      const list = await api.getJobs(nextScope);
       setJobs(list);
       setError(null);
       setSelectedId((prev) => {
@@ -52,8 +53,8 @@ export default function JobsPage() {
   }
 
   useEffect(() => {
-    void load();
-  }, []);
+    void load(scope);
+  }, [scope]);
 
   useEffect(() => {
     const maxPage = Math.max(1, Math.ceil(jobs.length / PAGE_SIZE));
@@ -121,6 +122,29 @@ export default function JobsPage() {
         subtitle="Create a role, then click any job to view full details and extracted skills."
       />
 
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant={scope === "all" ? "primary" : "ghost"}
+          onClick={() => {
+            setPage(1);
+            setScope("all");
+          }}
+        >
+          All jobs
+        </Button>
+        <Button
+          type="button"
+          variant={scope === "my" ? "primary" : "ghost"}
+          onClick={() => {
+            setPage(1);
+            setScope("my");
+          }}
+        >
+          Your jobs
+        </Button>
+      </div>
+
       <ErrorText message={error} />
 
       <div className="mt-4 grid gap-6 xl:grid-cols-12">
@@ -159,7 +183,7 @@ export default function JobsPage() {
 
         <Panel className="animate-fade-up stagger-2 flex max-h-[calc(100vh-11rem)] flex-col xl:col-span-4">
           <h2 className="mb-4 shrink-0 text-lg font-semibold">
-            All jobs ({jobs.length})
+            {scope === "my" ? "Your jobs" : "All jobs"} ({jobs.length})
           </h2>
           {jobs.length === 0 ? (
             <EmptyState message="No jobs yet. Add one on the left to get started." />
@@ -182,6 +206,9 @@ export default function JobsPage() {
                       >
                         <p className="font-semibold">{job.title}</p>
                         <p className="text-sm text-muted">{job.company}</p>
+                        <p className="mt-1 text-xs text-muted">
+                          Posted by: {job.created_by_name || "Unknown"}
+                        </p>
                         <p className="mt-1 text-xs text-muted">
                           {job.skills?.length
                             ? `${job.skills.length} skills`
@@ -220,6 +247,9 @@ export default function JobsPage() {
                     {selected.title}
                   </p>
                   <p className="mt-1 text-base text-accent">{selected.company}</p>
+                  <p className="mt-2 text-xs text-muted">
+                    Posted by: {selected.created_by_name || "Unknown"}
+                  </p>
                   <p className="mt-2 text-xs text-muted">
                     Added {formatDate(selected.created_at)}
                     {selected.updated_at !== selected.created_at
